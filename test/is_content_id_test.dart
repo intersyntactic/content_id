@@ -114,6 +114,50 @@ void main() {
     });
   });
 
+  group('builds', () {
+    final hex = ObjectId.of(ascii('x')).hex;
+
+    test('a build is written sha256:<hex> and read back from that', () {
+      final build = BuildId.parse('sha256:$hex')!;
+      expect(build.toString(), 'sha256:$hex');
+      expect('$build', 'sha256:$hex');
+      expect(build.hex, hex);
+      expect(BuildId.parse(build.toString()), build);
+      expect(BuildId.fromDigest(build.bytes), build);
+    });
+
+    test('parse takes only the one written form', () {
+      for (final s in [
+        hex,
+        'sha256:${hex.toUpperCase()}',
+        'sha256:${hex.replaceFirst(RegExp('[a-f]'), 'A')}',
+        'SHA256:$hex',
+        'sha256:${hex.substring(1)}',
+        'sha256:${hex}0',
+        ' sha256:$hex',
+        'sha256:$hex\n',
+        'sha256: $hex',
+        'sha256:',
+        '',
+      ]) {
+        expect(BuildId.parse(s), isNull, reason: s);
+      }
+    });
+
+    test('fromDigest takes only 32 bytes', () {
+      expect(BuildId.fromDigest(Uint8List(31)), isNull);
+      expect(BuildId.fromDigest(Uint8List(33)), isNull);
+    });
+
+    test('a build is never an ObjectId with the same bytes', () {
+      final object = ObjectId.parse(hex)!;
+      final build = BuildId.parse('sha256:$hex')!;
+      expect(build, isNot(object));
+      expect(object, isNot(build));
+      expect({object}.contains(build), isFalse);
+    });
+  });
+
   group('file sets', () {
     test('a set has the name the shell recipe gives it', () {
       // Out of order, so the sort is what puts them in order.

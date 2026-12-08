@@ -6,7 +6,8 @@
 /// code holding one never asks whether it is well formed. A [FileSetId]
 /// names a set of files, each a [ListedPath] and the [ObjectId] of its
 /// bytes, by the listing `shasum -a 256` prints for them, so the shell can
-/// check it. Other kinds of name extend [Sha256Name], and two kinds with the
+/// check it. A [BuildId] names a built module, written `sha256:<hex>`.
+/// Other kinds of name extend [Sha256Name], and two kinds with the
 /// same bytes are never equal while each keeps the `==` and `runtimeType` it
 /// inherits. Classes, not extension types, since a `String` can be cast to
 /// an extension type and skip every check.
@@ -142,6 +143,34 @@ final class FileSetId extends Sha256Name {
   /// [digest] as an id, read back from bytes; null unless it is 32 bytes.
   static FileSetId? fromDigest(Uint8List digest) =>
       digest.length == 32 ? FileSetId._(digest) : null;
+}
+
+/// The name of a built module, as the image tooling that built it reports
+/// it. Unlike the other kinds it is written with a prefix, `sha256:<hex>`,
+/// and only so: [toString] gives that form, so interpolating one writes it
+/// right, and [parse] reads only that form. [hex] is still the bare digest.
+/// It has no `of`: the tooling hashes a build, not this code.
+final class BuildId extends Sha256Name {
+  BuildId._(super.digest);
+
+  static const _prefix = 'sha256:';
+
+  /// [s] as an id, read back from text; null unless it is `sha256:`
+  /// followed by a sha256 in lower-case hex, with nothing around them.
+  static BuildId? parse(String s) => !s.startsWith(_prefix)
+      ? null
+      : switch (Sha256Name.digestOfHex(s.substring(_prefix.length))) {
+          final d? => BuildId._(d),
+          null => null,
+        };
+
+  /// [digest] as an id, read back from bytes; null unless it is 32 bytes.
+  static BuildId? fromDigest(Uint8List digest) =>
+      digest.length == 32 ? BuildId._(digest) : null;
+
+  /// `sha256:<hex>`: how a build is written in text.
+  @override
+  String toString() => '$_prefix$hex';
 }
 
 /// A file's path in a set a [FileSetId] names, from the set's root, as
