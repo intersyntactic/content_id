@@ -37,6 +37,11 @@ void main() {
 - **`ListedPath`**: a path `find` could print, from the set's root and
   without the `./`, in printable ASCII with no backslash. Made only by
   `ListedPath.parse`, which gives null for anything else.
+- **`BuildId`**: the name of a built module, as the image tooling reports
+  it. Unlike the other kinds it is written `sha256:<hex>`, and only so:
+  `toString` gives that form and `BuildId.parse` reads nothing else (no
+  upper case, no bare hex, no whitespace). `BuildId.fromDigest` reads the 32
+  bytes; there is no `of`, since the tooling hashes a build, not this code.
 - **`Sha256Name`**: what every kind of name extends. Two kinds with the same
   bytes are never equal, so an object's id cannot stand in for some other
   hash that happens to share its bytes, as long as no kind overrides `==` or

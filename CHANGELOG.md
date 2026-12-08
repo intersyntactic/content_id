@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- `BuildId`, the name of a built module, written `sha256:<hex>`.
+
 ## 0.2.0
 
 - `FileSetId`, the name of a set of files, and `ListedPath`, a path in one.
