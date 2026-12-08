@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.2.1
 
 - `BuildId`, the name of a built module, written `sha256:<hex>`.
 
